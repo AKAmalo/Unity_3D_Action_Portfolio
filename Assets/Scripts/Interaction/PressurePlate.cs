@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 // 플레이어가 밟으면 연결된 오브젝트를 활성화하는 압력판
