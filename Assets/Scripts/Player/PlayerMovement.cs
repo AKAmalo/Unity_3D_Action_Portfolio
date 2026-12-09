@@ -39,6 +39,7 @@ public class PlayerMovement : MonoBehaviour
     public float JumpForce => playerData.jumpForce;
     public float CoyoteTime => playerData.coyoteTime;
     public float JumpBufferTime => playerData.jumpBufferTime;
+    public float DashBufferTime => playerData.dashBufferTime;
     public float FallGraceTime => playerData.fallGraceTime;
     public float HardLandingThreshold => playerData.hardLandingThreshold;
 
@@ -47,6 +48,8 @@ public class PlayerMovement : MonoBehaviour
 
     // === Jump Buffer ===
     private float jumpBufferCounter;
+
+    private float dashBufferCounter;
 
     // 공중 판정 확인 시간
     private float airborneTimer = 0f;
@@ -119,6 +122,12 @@ public class PlayerMovement : MonoBehaviour
 
             if (jumpBufferCounter < 0f) jumpBufferCounter = 0f;
         }
+
+        // 대시 입력 버퍼: 입력을 매 프레임 소비해서 짧은 시간만 유지
+        if (input.ConsumeDash())
+            dashBufferCounter = DashBufferTime;
+        else if (dashBufferCounter > 0f)
+            dashBufferCounter = Mathf.Max(0f, dashBufferCounter - Time.deltaTime);
     }
 
     public bool CanJump()
@@ -173,9 +182,11 @@ public class PlayerMovement : MonoBehaviour
         return input.RunPressed;
     }
 
-    public bool DashPressed()   // 입력 접근
+    public bool DashPressed()   // 버퍼에 유효한 입력이 있으면 소비하고 true
     {
-        return input.ConsumeDash();
+        if (dashBufferCounter <= 0f) return false;
+        dashBufferCounter = 0f;
+        return true;
     }
 
     public void ChangeState(IPlayerState newState)

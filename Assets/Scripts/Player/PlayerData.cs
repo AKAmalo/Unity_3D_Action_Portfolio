@@ -33,4 +33,6 @@ public class PlayerData : ScriptableObject
 
     // 대쉬 쿨다운
     public float dashCooldown = 1f;
+    // 대시 입력 유지 시간 (이 시간 지나면 입력 무효)
+    public float dashBufferTime = 0.15f;
 }

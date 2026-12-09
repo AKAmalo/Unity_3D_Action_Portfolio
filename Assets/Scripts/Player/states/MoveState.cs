@@ -52,7 +52,7 @@ public class MoveState : IPlayerState
         }
 
         // Dash ÀüÈ¯
-        if (player.DashPressed() && player.CanDash())
+        if (player.CanDash() && player.DashPressed())
         {
            player.ChangeState(new DashState(player));
             return;
