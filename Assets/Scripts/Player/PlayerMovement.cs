@@ -40,6 +40,8 @@ public class PlayerMovement : MonoBehaviour
     public float CoyoteTime => playerData.coyoteTime;
     public float JumpBufferTime => playerData.jumpBufferTime;
     public float DashBufferTime => playerData.dashBufferTime;
+    public float AirAcceleration => playerData.airAcceleration;
+    public float AirDrag => playerData.airDrag;
     public float FallGraceTime => playerData.fallGraceTime;
     public float HardLandingThreshold => playerData.hardLandingThreshold;
 
@@ -232,6 +234,50 @@ public class PlayerMovement : MonoBehaviour
             targetRotation,
             rotateSpeed * Time.deltaTime   // 회전 속도 (deg/sec)
             );
+    }
+
+    // 카메라 기준 입력 방향 (입력 없으면 Vector3.zero)
+    public Vector3 GetCameraRelativeMoveDir()
+    {
+        Vector2 input = GetMoveInput();
+
+        Vector3 forward = Camera.main.transform.forward;
+        Vector3 right = Camera.main.transform.right;
+        forward.y = 0;
+        right.y = 0;
+        forward.Normalize();
+        right.Normalize();
+
+        Vector3 dir = forward * input.y + right * input.x;
+        dir.Normalize();
+        return dir;
+    }
+
+    // 공중 이동 (Jump / Fall 공용)
+    public void AirMove()
+    {
+        Vector3 moveDir = GetCameraRelativeMoveDir();
+
+        Vector3 velocity = rb.velocity;
+        Vector3 horizontal = new Vector3(velocity.x, 0f, velocity.z);
+
+        if (moveDir.sqrMagnitude > 0.0001f)
+        {
+            // 상한: 걷기 속도 또는 현재 속력 중 큰 값 (달리기 점프 속도 보존)
+            float speedLimit = Mathf.Max(MoveSpeed, horizontal.magnitude);
+            horizontal = Vector3.MoveTowards(
+                horizontal, moveDir * speedLimit, AirAcceleration * Time.deltaTime);
+        }
+        else
+        {
+            // 입력 없음: 급정지 대신 약한 감속만
+            horizontal = Vector3.MoveTowards(
+                horizontal, Vector3.zero, AirDrag * Time.deltaTime);
+        }
+
+        rb.velocity = new Vector3(horizontal.x, velocity.y, horizontal.z);
+
+        Rotate(moveDir);   // moveDir이 0이면 Rotate 내부에서 무시됨
     }
 
     public void SetCanRotate(bool value)

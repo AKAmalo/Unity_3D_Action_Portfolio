@@ -15,6 +15,10 @@ public class PlayerData : ScriptableObject
     [Header("Jump")]
     public float jumpForce = 5f;
 
+    [Header("Air")]
+    public float airAcceleration = 30f;   // 공중 입력 가속도 (m/s²)
+    public float airDrag = 3f;            // 입력 없을 때 공중 감속 (m/s²), 0이면 관성 완전 유지
+
     // 코요테 타임
     public float coyoteTime = 0.1f;
 

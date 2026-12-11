@@ -34,7 +34,7 @@ public class FallState : IPlayerState
             rb.velocity += Vector3.up * Physics.gravity.y * (fallGravityMultiplier - 1f) * Time.deltaTime;
         }
 
-        AirMove();
+        player.AirMove();
 
         // 낙하 최고 속도 기록
         if(rb.velocity.y < maxFallSpeed)
@@ -81,39 +81,5 @@ public class FallState : IPlayerState
     public void Exit()
     {
         player.GetAnimator().SetBool("IsFalling", false);
-    }
-
-    private void AirMove()
-    {
-        Vector2 input = player.GetMoveInput();
-
-        Vector3 forward = Camera.main.transform.forward;
-        Vector3 right = Camera.main.transform.right;
-
-        forward.y = 0;
-        right.y = 0;
-
-        forward.Normalize();
-        right.Normalize();
-
-        Vector3 moveDir = forward * input.y + right * input.x;
-        moveDir.Normalize();
-
-        // 경사면 이동 보정
-        if (player.OnSlope())
-        {
-            moveDir = Vector3.ProjectOnPlane(moveDir, player.GetSlopeNormal()).normalized;
-        }
-
-        Vector3 velocity = rb.velocity;
-
-        float airControl = 0.3f;
-
-        velocity.x = Mathf.Lerp(velocity.x, moveDir.x * player.MoveSpeed, airControl);
-        velocity.z = Mathf.Lerp(velocity.z, moveDir.z * player.MoveSpeed, airControl);
-
-        rb.velocity = velocity;
-
-        player.Rotate(moveDir);
     }
 }

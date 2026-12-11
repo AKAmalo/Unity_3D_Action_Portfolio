@@ -31,7 +31,7 @@ public class JumpState : IPlayerState
     public void Update()
     {
         // 공중 이동 (MoveState와 동일하지만 약하게)
-        AirMove();
+        player.AirMove();
 
         // Varible Jump (Jump Cut)
         if (!input.JumpHold && rb.velocity.y > 0f)
@@ -50,40 +50,5 @@ public class JumpState : IPlayerState
     public void Exit()
     {
 
-    }
-
-    private void AirMove()
-    {
-        Vector2 input = player.GetMoveInput();
-
-        Vector3 forward = Camera.main.transform.forward;
-        Vector3 right = Camera.main.transform.right;
-
-        forward.y = 0;
-        right.y = 0;
-
-        forward.Normalize();
-        right.Normalize();
-
-        Vector3 moveDir = forward * input.y + right * input.x;
-        moveDir.Normalize();
-
-        // 경사면 이동 보정
-        if (player.OnSlope())
-        {
-            moveDir = Vector3.ProjectOnPlane(moveDir, player.GetSlopeNormal()).normalized;
-        }
-
-        Vector3 velocity = rb.velocity;
-
-        // 공중에서는 영향 감소
-        float airControl = 0.3f;
-
-        velocity.x = Mathf.Lerp(velocity.x, moveDir.x * player.MoveSpeed, airControl);
-        velocity.z = Mathf.Lerp(velocity.z, moveDir.z * player.MoveSpeed,airControl);
-
-        rb.velocity = velocity;
-
-        player.Rotate(moveDir);
     }
 }
