@@ -40,7 +40,7 @@ public class PlayerInteraction : MonoBehaviour
     private void DetectInteraction()
     {
         Vector3 origin = transform.position + Vector3.up;
-        Vector3 direction = transform.forward;
+        Vector3 direction = GetFacingDirection();
 
         Debug.DrawRay(origin, direction * interactDistance, Color.green);
 
@@ -52,6 +52,20 @@ public class PlayerInteraction : MonoBehaviour
         {
             currentInteractable = hit.collider.GetComponent<IInteractable>();
         }
+    }
+
+    /// <summary>
+    /// 캐릭터가 실제로 바라보는 수평 방향
+    /// </summary>
+    private Vector3 GetFacingDirection()
+    {
+        Vector3 dir = player.GetModelRoot().forward;
+        dir.y = 0f;   // 경사면에서 모델이 기울어도 레이는 수평으로
+
+        if (dir.sqrMagnitude < 0.0001f)
+            return transform.forward;   // 예외 상황 대비
+
+        return dir.normalized;
     }
 
     /// <summary>
